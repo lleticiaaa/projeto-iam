@@ -32,12 +32,6 @@ def mudar_cargo(nome, novo_cargo):
     usuarios[nome]["acessos"].update(CARGOS[novo_cargo])
 
 
-def detectar_sobras(nome):
-    cargo = usuarios[nome]["cargo"]
-    # O que a pessoa tem, menos o que o cargo permite
-    return usuarios[nome]["acessos"] - CARGOS[cargo]
-
-
 def conceder_excecao(nome, permissao, motivo, dias):
     if nome not in usuarios:
         raise ValueError("Usuário não encontrado")
@@ -50,11 +44,29 @@ def conceder_excecao(nome, permissao, motivo, dias):
     })
     usuarios[nome]["acessos"].add(permissao)
 
+def excecoes_validas(nome):
+    validas = set()
+    for e in excecoes:
+        # Só vale se for dessa pessoa e a validade ainda não passou
+        if e["usuario"] == nome and e["validade"] >= date.today():
+            validas.add(e["permissao"])
+    return validas
+
+
+def detectar_sobras(nome):
+    cargo = usuarios[nome]["cargo"]
+    # Permitido = o que o cargo dá + exceções ainda válidas
+    permitido = CARGOS[cargo] | excecoes_validas(nome)
+    return usuarios[nome]["acessos"] - permitido
+
 
 if __name__ == "__main__":
+    # Ana: exceção válida por 7 dias
     cadastrar_usuario("ana", "analista_seguranca")
     conceder_excecao("ana", "ver_funcionarios", "Investigação interna", 7)
-    print("Exceções:", excecoes)
     print("Sobras da Ana:", detectar_sobras("ana"))
 
-
+    # Bruno: exceção que já venceu (-1 dia)
+    cadastrar_usuario("bruno", "analista_rh")
+    conceder_excecao("bruno", "ler_logs", "Plantão antigo", -1)
+    print("Sobras do Bruno:", detectar_sobras("bruno"))
