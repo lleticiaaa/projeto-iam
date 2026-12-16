@@ -44,6 +44,7 @@ def conceder_excecao(nome, permissao, motivo, dias):
     })
     usuarios[nome]["acessos"].add(permissao)
 
+
 def excecoes_validas(nome):
     validas = set()
     for e in excecoes:
@@ -60,13 +61,19 @@ def detectar_sobras(nome):
     return usuarios[nome]["acessos"] - permitido
 
 
-if __name__ == "__main__":
-    # Ana: exceção válida por 7 dias
-    cadastrar_usuario("ana", "analista_seguranca")
-    conceder_excecao("ana", "ver_funcionarios", "Investigação interna", 7)
-    print("Sobras da Ana:", detectar_sobras("ana"))
+def remover_sobras(nome):
+    sobras = detectar_sobras(nome)
+    # Tira da pessoa tudo o que sobrou
+    usuarios[nome]["acessos"] -= sobras
+    return sobras
 
+
+if __name__ == "__main__":
     # Bruno: exceção que já venceu (-1 dia)
     cadastrar_usuario("bruno", "analista_rh")
     conceder_excecao("bruno", "ler_logs", "Plantão antigo", -1)
-    print("Sobras do Bruno:", detectar_sobras("bruno"))
+    print("Antes:", sorted(usuarios["bruno"]["acessos"]))
+
+    removidas = remover_sobras("bruno")
+    print("Removido:", removidas)
+    print("Depois:", sorted(usuarios["bruno"]["acessos"]))
