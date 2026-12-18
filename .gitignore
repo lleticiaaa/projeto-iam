@@ -1,2 +1,7 @@
 iam.db
 __pycache__/
+usuarios.csv
+acessos.csv
+gabarito.csv
+perfis_sugeridos.csv
+suspeitos.csv
