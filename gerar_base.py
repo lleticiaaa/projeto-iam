@@ -36,6 +36,14 @@ for area in AREAS:
 
 cargos = list(PERFIS_REAIS)
 
+# Acessos "legados": um sistema antigo que muita gente de um cargo acumulou.
+# Em 4 cargos, 40% das pessoas têm. Em 2 cargos, 80% das pessoas têm.
+# Nenhum deles faz parte do perfil real, então todos são acessos indevidos.
+LEGADOS = {}
+for cargo, chance in zip(random.sample(cargos, 6), [0.40, 0.40, 0.40, 0.40, 0.80, 0.80]):
+    sistema = random.choice([s for s in TODOS if s not in PERFIS_REAIS[cargo]])
+    LEGADOS[cargo] = (sistema, chance)
+
 with open("usuarios.csv", "w", newline="", encoding="utf-8") as fu, \
      open("acessos.csv", "w", newline="", encoding="utf-8") as fa:
     wu = csv.writer(fu)
@@ -49,19 +57,25 @@ with open("usuarios.csv", "w", newline="", encoding="utf-8") as fu, \
         cargo = random.choice(cargos)
         permissoes = set(TODOS_OS_USUARIOS_TEM)
 
-        # 1) Quase todos têm o perfil do cargo (cada item com 90% de chance)
+        # 1) A maioria tem o perfil do cargo (cada item com 80% de chance)
         for p in PERFIS_REAIS[cargo]:
-            if random.random() < 0.90:
+            if random.random() < 0.80:
                 permissoes.add(p)
 
-        # 2) 8% mudaram de time e ficaram com acessos do cargo antigo
-        if random.random() < 0.08:
+        # 2) 20% mudaram de time e ficaram com acessos do cargo antigo
+        if random.random() < 0.20:
             antigo = random.choice([c for c in cargos if c != cargo])
-            permissoes.update(random.sample(PERFIS_REAIS[antigo], 3))
+            permissoes.update(random.sample(PERFIS_REAIS[antigo], 4))
 
-        # 3) 4% têm acessos soltos, sem motivo claro
-        if random.random() < 0.04:
+        # 3) 8% têm acessos soltos, sem motivo claro
+        if random.random() < 0.08:
             permissoes.update(random.sample(TODOS, 2))
+
+        # 4) Acesso legado acumulado por muita gente do cargo
+        if cargo in LEGADOS:
+            sistema, chance = LEGADOS[cargo]
+            if random.random() < chance:
+                permissoes.add(sistema)
 
         wu.writerow([nome, cargo])
         for p in sorted(permissoes):
