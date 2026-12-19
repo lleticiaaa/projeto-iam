@@ -2,7 +2,7 @@
 
 Sistema em Python que aplica RBAC (controle de acesso por cargo) e o princípio do menor privilégio (PoLP). Ele descobre sozinho o perfil de acesso de cada cargo a partir de uma base grande de usuários e sistemas, aponta acessos suspeitos e mostra tudo em um painel.
 
-![Painel IAM](imagens/dashboard.png)
+![Painel IAM](imagens/painel-usuarios.png)
 
 Todos os dados deste projeto são fictícios. Ele foi criado para estudo e portfólio.
 
